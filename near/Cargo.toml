@@ -23,7 +23,7 @@ near-sdk = { version = "=5.30.0", features = ["unstable", "unit-testing"] }
 k256 = { version = "=0.13.4", features = ["ecdsa"] }
 sha2 = "=0.10.9"
 hex = "=0.4.3"
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 anyhow = "=1.0.104"
 tokio = { version = "=1.53.3", features = ["macros", "rt-multi-thread"] }
 # No `install` feature: building must not download the sandbox binary (S3 is unreachable here);
