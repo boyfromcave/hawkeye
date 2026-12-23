@@ -22,11 +22,12 @@ name: ci
 
 on:
   push:
-    # main, the vault upgrade line (upgrade/vault, the GitHub default) and the post-quantum line
-    # (upgrade/quantum-vaults: PQ vault owners, rpcversion 7), vaults/kogany-compat (the kogany
-    # work's integration branch, workspace kogany plan section 4.2 rule 0).
-    branches: [main, upgrade/vault, upgrade/quantum-vaults, vaults/kogany-compat, "claude/**"]
+    # The live line only (2026-12-23, compute); any other branch runs by hand.
+    branches: [upgrade/vault]
+    # docs/ stays in: a test reads docs/operations.md
+    paths-ignore: &text ['*.md', '**/README.md']
   pull_request:
+    paths-ignore: *text
   workflow_dispatch:
 
 permissions:
