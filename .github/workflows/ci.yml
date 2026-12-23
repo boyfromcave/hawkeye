@@ -25,7 +25,7 @@ on:
     # The live line only (2026-12-23, compute); any other branch runs by hand.
     branches: [upgrade/vault]
     # docs/ stays in: a test reads docs/operations.md
-    paths-ignore: &text ['*.md', '**/README.md']
+    paths-ignore: &text ['*.md', '**/README.md', 'contrib/semgrep/findings/**']
   pull_request:
     paths-ignore: *text
   workflow_dispatch:
