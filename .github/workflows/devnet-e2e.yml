@@ -71,6 +71,7 @@ jobs:
           echo "ycash-dd $dd, ycash6 $y6"
       # Scheduled runs (2026-12-23, compute): nothing to test when this commit already has a green run
       # that is newer than both node commits. An API error runs the job.
+      # A run counts only if it is not a dispatch (node_ref may differ) and its node job ran (a skipped night has none).
       - id: due
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +81,14 @@ jobs:
         run: |
           run=true
           if [ "$EVENT" = schedule ]; then
-            green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/devnet-e2e.yml/runs?head_sha=$GITHUB_SHA&branch=$GITHUB_REF_NAME&status=success&per_page=1" -q '.workflow_runs[0].created_at // ""') || green=''
+            green=''
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/devnet-e2e.yml/runs?head_sha=$GITHUB_SHA&branch=$GITHUB_REF_NAME&status=success&per_page=100" \
+              -q '.workflow_runs[] | select(.event != "workflow_dispatch") | "\(.id) \(.created_at)"') || runs=''
+            while read -r id at; do
+              [ -n "$id" ] || continue
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" -q '[.jobs[] | select(.name == "node ycash6" and .conclusion == "success")] | length') || n=0
+              if [ "$n" -gt 0 ]; then green=$at; break; fi
+            done <<< "$runs"
             a=$(gh api "repos/boyfromcave/ycash-dd/commits/$DD" -q .commit.committer.date) || green=''
             b=$(gh api "repos/boyfromcave/ycash6/commits/$Y6" -q .commit.committer.date) || green=''
             # ISO dates in UTC compare as text
