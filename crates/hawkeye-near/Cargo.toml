@@ -17,11 +17,11 @@ hawkeye-core = { path = "../hawkeye-core" }
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"], optional = true }
 base64 = "=0.23.1"
 bs58 = { version = "=0.5.1", default-features = false, features = ["alloc"] }
-ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std", "zeroize"] }
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 hex = "=0.4.3"
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls", "json"] }
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 sha2 = "=0.10.9"
 thiserror = "=2.0.21"
 tokio = { version = "=1.53.3", features = ["net", "rt", "sync", "time", "macros"] }
