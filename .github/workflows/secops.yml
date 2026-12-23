@@ -2,25 +2,25 @@ name: secops
 
 # Hawkeye's security legs besides Semgrep (semgrep.yml) and CodeQL (codeql.yml); SECURITY-CI.md has the policy.
 #   gitleaks        secrets: the PR's own commits on a pull request (fails on a new leak); the whole history
-#                   nightly and on demand. Allowlist with reasons: .gitleaks.toml.
+#                   weekly and on demand. Allowlist with reasons: .gitleaks.toml.
 #   osv-scanner     known vulnerabilities in every lockfile (Cargo.lock, near/Cargo.lock, eth/package-lock.json,
 #                   contrib/semgrep/requirements.txt). Fails on any not listed in osv-scanner.toml with a reason
 #                   and an ignoreUntil (at most 90 days).
 #   npm-audit       eth/package-lock.json production dependencies, high and above.
 #   semgrep-rules   the tests of Hawkeye's own Semgrep rules (contrib/semgrep/rules/hawkeye.rs).
 # Kept in ci.yml, not duplicated here: cargo-deny (advisories, bans, licences, sources; job "cargo-deny") and
-# zizmor + actionlint (job "lint workflows"), both on every push and pull request.
+# zizmor + actionlint (job "lint workflows"), both on every pull request.
 # Not applicable: Slither (Hawkeye owns no deployed Solidity: eth/ holds forge tests and a deploy script run
 # against wyec at its pinned commit, and wyec's contracts are analysed in the wyec repository); pip-audit (no
 # Python dependencies: the devnet script is standard library only; semgrep's own pins are covered by OSV here);
 # Checkov (no Dockerfile, Kubernetes or Terraform).
 # Tools are release binaries checked against the SHA-256 recorded below, or hash-locked PyPI packages.
 on:
-  push:
-    branches: [upgrade/vault]
+  # Compute (2026-12-23): every pull request, and once a week for newly published advisories (the days are
+  # spread over the repositories). No push run: the pull request was scanned.
   pull_request:
   schedule:
-    - cron: '43 3 * * *'
+    - cron: '43 3 * * 2'
   workflow_dispatch:
 
 permissions: {}

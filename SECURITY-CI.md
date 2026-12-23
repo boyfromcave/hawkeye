@@ -1,7 +1,7 @@
 # Security CI
 
 Hawkeye holds attestor keys and signs set signatures, EIP-712 and NEAR attestations and acts, so every
-push and pull request runs these security checks besides the build and test CI (`ci.yml`, `devnet-e2e.yml`).
+pull request runs these security checks besides the build and test CI (`ci.yml`, `devnet-e2e.yml`).
 They scan Hawkeye's own code only: the wyec contracts fetched at the pin (`eth/tools/fetch-wyec.sh`,
 `eth/vendor/`, gitignored) are wyec's, and are analysed in the wyec repository.
 
@@ -12,11 +12,11 @@ They scan Hawkeye's own code only: the wyec contracts fetched at the pin (`eth/t
 | CodeQL `security-extended` (rust, actions, python, javascript) | `codeql.yml` | report only | code scanning (`codeql-<language>`) |
 | Workflow security: zizmor + actionlint | `ci.yml` / lint workflows | fails on any finding | job log |
 | Rust dependencies: cargo-deny (advisories, bans, licences, sources) | `ci.yml` / cargo-deny | fails on any finding (`deny.toml`) | job log |
-| Secrets: gitleaks | `secops.yml` / gitleaks | PR: fails on a leak in the PR's commits; nightly: full history | step summary, code scanning (`gitleaks`) |
+| Secrets: gitleaks | `secops.yml` / gitleaks | PR: fails on a leak in the PR's commits; weekly: full history | step summary, code scanning (`gitleaks`) |
 | Known vulnerabilities in every lockfile: OSV-Scanner | `secops.yml` / osv-scanner | fails on any vulnerability not accepted in `osv-scanner.toml` | step summary, code scanning (`osv-scanner`) |
 | npm production dependencies (`eth/`) | `secops.yml` / npm audit | fails on high or critical | job log |
 | Dependabot | `.github/dependabot.yml` | security updates only, one grouped PR per ecosystem | PRs |
-| Code-scanning triage | `code-scanning.yml` / triage | none: applies `contrib/secops/code-scanning-dismissals.json` (on a change to it on `upgrade/vault`, nightly, by hand) | job log, dismissed alerts |
+| Code-scanning triage | `code-scanning.yml` / triage | none: applies `contrib/secops/code-scanning-dismissals.json` (on a change to it on `upgrade/vault`, weekly, by hand) | job log, dismissed alerts |
 
 Not run, and why: Slither (Hawkeye owns no deployed Solidity; `eth/` is forge tests and a deploy script),
 pip-audit (no Python dependencies; the devnet script is standard library only), Checkov (no Docker,

@@ -10,7 +10,7 @@
 # a TX_PQPKH release the node wallet spends with its SLH-DSA key).
 # This is the plan's §9 success criterion as a repeatable job; the mock never counts toward it.
 #
-# Slow (a cold node build is ~1 h), so it runs nightly, on demand, on a pull request that
+# Slow (a cold node build is ~1 h), so it runs nightly (unless the commit already has a green run newer than both node tips), on demand, on a pull request that
 # changes the devnet or the workflow, and when devnet/ or the daemon changes on main.
 # The node build is cached per node commit. A pull request runs scenario demo, rogue-mint,
 # pq-recipient, double (D-3) and double-scheduled (D-3b).
@@ -27,7 +27,7 @@ on:
         description: node branch, tag or commit to build (both lines; empty = upgrade/vault)
         default: ""
   push:
-    branches: [main, upgrade/vault, upgrade/quantum-vaults, "claude/**"]
+    branches: [upgrade/vault]
     paths: ["devnet/**", "crates/**", "eth/**", "near/**", ".github/workflows/devnet-e2e.yml"]
 
 permissions:
@@ -53,7 +53,11 @@ jobs:
     name: node commits
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read  # the scheduled run's look at earlier runs
+      contents: read
     outputs:
+      run: ${{ steps.due.outputs.run }}
       dd: ${{ steps.r.outputs.dd }}
       y6: ${{ steps.r.outputs.y6 }}
     steps:
@@ -65,6 +69,24 @@ jobs:
           if [ -z "$y6" ]; then y6=$NODE_REF; fi
           echo "dd=$dd" >> "$GITHUB_OUTPUT"; echo "y6=$y6" >> "$GITHUB_OUTPUT"
           echo "ycash-dd $dd, ycash6 $y6"
+      # Scheduled runs (2026-12-23, compute): nothing to test when this commit already has a green run
+      # that is newer than both node commits. An API error runs the job.
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          DD: ${{ steps.r.outputs.dd }}
+          Y6: ${{ steps.r.outputs.y6 }}
+        run: |
+          run=true
+          if [ "$EVENT" = schedule ]; then
+            green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/devnet-e2e.yml/runs?head_sha=$GITHUB_SHA&branch=$GITHUB_REF_NAME&status=success&per_page=1" -q '.workflow_runs[0].created_at // ""') || green=''
+            a=$(gh api "repos/boyfromcave/ycash-dd/commits/$DD" -q .commit.committer.date) || green=''
+            b=$(gh api "repos/boyfromcave/ycash6/commits/$Y6" -q .commit.committer.date) || green=''
+            # ISO dates in UTC compare as text
+            if [ -n "$green" ] && [[ "$green" > "$a" ]] && [[ "$green" > "$b" ]]; then echo "already green at $green: skipped"; run=false; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
   # The node binaries per line, built on ubuntu-22.04 (the depends toolchain needs libtinfo5) and
   # cached per line + node commit; the demo jobs restore them from that cache. They link only libc,
@@ -72,6 +94,7 @@ jobs:
   node:
     name: node ${{ matrix.line }}
     needs: refs
+    if: needs.refs.outputs.run == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     strategy:
